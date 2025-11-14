@@ -31,13 +31,15 @@ public class UserDto {
         this.mail = userModel.getMail();
         this.password = userModel.getPassword();
 
-        List<VaultModel> vaultModels = userModel.getVaults();
-        List<VaultDto> newVaultDtos = new ArrayList<>();
-        for(VaultModel vaultModel : vaultModels){
-            VaultDto vaultDto = new VaultDto(vaultModel);
-            newVaultDtos.add(vaultDto);
+        if(userModel.getVaults() != null) {
+            List<VaultModel> vaultModels = userModel.getVaults();
+            List<VaultDto> newVaultDtos = new ArrayList<>();
+            for (VaultModel vaultModel : vaultModels) {
+                VaultDto vaultDto = new VaultDto(vaultModel);
+                newVaultDtos.add(vaultDto);
+            }
+            this.vaults = newVaultDtos;
         }
-        this.vaults = newVaultDtos;
     }
 
     public UserModel mapToEntity(){
@@ -47,13 +49,15 @@ public class UserDto {
         userModel.setMail(this.mail);
         userModel.setPassword(this.password);
 
-        List<VaultDto> vaultDtoList = new ArrayList<>();
-        vaultDtoList = this.vaults;
-        List<VaultModel> newVaultModels = new ArrayList<>();
-        for(VaultDto vaultDto : vaultDtoList){
-            newVaultModels.add(vaultDto.mapToEntity());
+        if(this.vaults != null) {
+            List<VaultDto> vaultDtoList = new ArrayList<>();
+            vaultDtoList = this.vaults;
+            List<VaultModel> newVaultModels = new ArrayList<>();
+            for (VaultDto vaultDto : vaultDtoList) {
+                newVaultModels.add(vaultDto.mapToEntity());
+            }
+            userModel.setVaults(newVaultModels);
         }
-        userModel.setVaults(newVaultModels);
 
         return userModel;
     }

@@ -6,10 +6,12 @@ import com.password.manager.model.VaultEntryModel;
 import com.password.manager.service.VaultEntryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("/vaultEntry")
+@RequestMapping("/vault/{idVault}/vaultEntry")
 @CrossOrigin("*")
 public class VaultEntryController {
     private final VaultEntryService vaultEntryService;
@@ -18,9 +20,9 @@ public class VaultEntryController {
         this.vaultEntryService = vaultEntryService;
     }
 
-    @GetMapping("/{id}")
-    public VaultEntryModel getPasswordById(@PathVariable Long id){
-        return vaultEntryService.getById(id);
+    @GetMapping("/{idEntry}")
+    public VaultEntryModel getPasswordById(@PathVariable Long idEntry){
+        return vaultEntryService.getById(idEntry);
     }
 
     @GetMapping("/all")
@@ -29,21 +31,26 @@ public class VaultEntryController {
     }
 
     @PostMapping("/")
-    public ResponseEntity<VaultEntryDto> createPassword(@RequestBody VaultEntryDto vaultEntry, @RequestParam boolean autoGenPass, @RequestParam int length, @RequestParam List<PassSymbols> symbols){
-        VaultEntryModel vaultEntryModel = vaultEntryService.createPassword(vaultEntry.mapToEntity(), autoGenPass, length, symbols);
-        VaultEntryDto updatedDto = new VaultEntryDto(vaultEntryModel);
+    public ResponseEntity<List<VaultEntryDto>> createPassword(@PathVariable Long idVault, @RequestBody VaultEntryDto vaultEntry, @RequestParam boolean autoGenPass, @RequestParam int length, @RequestParam List<PassSymbols> symbols){
+        List<VaultEntryModel> vaultEntryModels = vaultEntryService.createPassword(vaultEntry.mapToEntity(), autoGenPass, length, symbols, idVault);
+        List<VaultEntryDto> updatedDto = new ArrayList<>();
+        for(VaultEntryModel vaultEntryModel : vaultEntryModels){
+            updatedDto.add(new VaultEntryDto(vaultEntryModel));
+        }
         return ResponseEntity.ok(updatedDto);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePassword(@PathVariable Long id){
-            vaultEntryService.deletePassword(id);
+    @DeleteMapping("/{idEntry}")
+    public ResponseEntity<Void> deletePassword(@PathVariable Long idEntry){
+            vaultEntryService.deletePassword(idEntry);
             return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<VaultEntryDto> updateVaultEntry(@PathVariable Long id, @RequestBody VaultEntryDto updatedVaultEntry){
-        VaultEntryModel vaultEntryModel = vaultEntryService.updateVaultEntry(id, updatedVaultEntry.mapToEntity());
+    @PutMapping("/{idEntry}")
+    public ResponseEntity<VaultEntryDto> updateVaultEntry(@PathVariable Long idEntry, @PathVariable Long idVault, @RequestBody VaultEntryDto updatedVaultEntry){
+        VaultEntryModel updatedVaultEntryModels = updatedVaultEntry.mapToEntity();
+
+        VaultEntryModel vaultEntryModel = vaultEntryService.updateVaultEntry(idEntry, updatedVaultEntryModels);
         VaultEntryDto updatedDto = new VaultEntryDto(vaultEntryModel);
         return ResponseEntity.ok(updatedDto);
     }

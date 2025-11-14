@@ -1,5 +1,6 @@
 package com.password.manager.service;
 
+import com.password.manager.dto.VaultEntryDto;
 import com.password.manager.model.VaultEntryModel;
 import com.password.manager.model.VaultModel;
 import com.password.manager.repository.VaultRepo;
@@ -37,11 +38,12 @@ public class VaultService {
         VaultModel existingVaultModel = vaultRepo.getById(id);
 
         existingVaultModel.setTitle(updatedVaultModel.getTitle());
+        existingVaultModel.setVaultEntryModels(updatedVaultModel.getVaultEntryModels());
 
         return vaultRepo.save(existingVaultModel);
     }
 
-    public List<VaultEntryModel> searchInVault(String searchTerm, Long id){
+    public List<VaultEntryDto> searchInVault(String searchTerm, Long id){
         List<VaultEntryModel> includesSearch = new ArrayList<>();
         List<VaultEntryModel> allVaultEntries = this.getById(id).getVaultEntryModels();
         for(VaultEntryModel vaultEntry : allVaultEntries){
@@ -49,6 +51,10 @@ public class VaultService {
                 includesSearch.add(vaultEntry);
             }
         }
-        return includesSearch;
+        List<VaultEntryDto> vaultEntryDtos = new ArrayList<>();
+        for(VaultEntryModel vaultEntryModel : includesSearch){
+            vaultEntryDtos.add(new VaultEntryDto(vaultEntryModel));
+        }
+        return vaultEntryDtos;
     }
 }

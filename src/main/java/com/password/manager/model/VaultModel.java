@@ -20,7 +20,7 @@ public class VaultModel {
 
     private String title;
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL)
     List<VaultEntryModel> vaultEntryModels;
 
 }

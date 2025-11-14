@@ -1,6 +1,7 @@
 package com.password.manager.controller;
 
 import com.password.manager.dto.VaultDto;
+import com.password.manager.dto.VaultEntryDto;
 import com.password.manager.model.VaultEntryModel;
 import com.password.manager.model.VaultModel;
 import com.password.manager.service.VaultService;
@@ -49,7 +50,7 @@ public class VaultController {
     }
 
     @PostMapping("/search/{id}")
-    public List<VaultEntryModel> searchInVault(@RequestParam String searchTerm, @PathVariable Long id){
+    public List<VaultEntryDto> searchInVault(@RequestParam String searchTerm, @PathVariable Long id){
         return vaultService.searchInVault(searchTerm, id);
     }
 }

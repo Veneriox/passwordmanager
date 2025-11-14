@@ -2,6 +2,7 @@ package com.password.manager.service;
 
 import com.password.manager.enums.PassSymbols;
 import com.password.manager.model.VaultEntryModel;
+import com.password.manager.model.VaultModel;
 import com.password.manager.repository.VaultEntryRepo;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,7 @@ import java.security.SecureRandom;
 @Service
 public class VaultEntryService {
     private final VaultEntryRepo vaultEntryRepo;
+    private final VaultService vaultService;
 
     public VaultEntryModel getById(Long id){
         return vaultEntryRepo.findById(id)
@@ -23,12 +25,20 @@ public class VaultEntryService {
         return vaultEntryRepo.findAll();
     }
 
-    public VaultEntryModel createPassword(VaultEntryModel vaultEntryModel, boolean autoGenPass, int length, List<PassSymbols> symbols){
+    public List<VaultEntryModel> createPassword(VaultEntryModel vaultEntryModel, boolean autoGenPass, int length, List<PassSymbols> symbols, Long idVault){
         if(autoGenPass){
             vaultEntryModel.setPassword(this.autoGenPassword(length, symbols));
         }
         vaultEntryModel.setPassword(vaultEntryModel.getPassword());
-        return vaultEntryRepo.save(vaultEntryModel);
+
+        VaultModel vaultModel = vaultService.getById(idVault);
+        List<VaultEntryModel> vaultEntryModels = vaultModel.getVaultEntryModels();
+        vaultEntryModels.add(vaultEntryModel);
+        vaultModel.setVaultEntryModels(vaultEntryModels);
+
+        return vaultService.updateVault(idVault, vaultModel).getVaultEntryModels();
+
+        //return vaultEntryRepo.save(vaultEntryModel);
     }
 
     public void deletePassword(Long id){
@@ -38,11 +48,12 @@ public class VaultEntryService {
     public VaultEntryModel updateVaultEntry(Long id, VaultEntryModel updatedVaultEntryModel){
         VaultEntryModel existingVaultEntryModel = vaultEntryRepo.getById(id);
 
-        existingVaultEntryModel.setTitle(updatedVaultEntryModel.getTitle());
-        existingVaultEntryModel.setUsername(updatedVaultEntryModel.getUsername());
-        existingVaultEntryModel.setPassword(updatedVaultEntryModel.getPassword());
-        existingVaultEntryModel.setNotes(updatedVaultEntryModel.getNotes());
-        existingVaultEntryModel.setUrl(updatedVaultEntryModel.getUrl());
+            existingVaultEntryModel.setTitle(updatedVaultEntryModel.getTitle());
+            existingVaultEntryModel.setUsername(updatedVaultEntryModel.getUsername());
+            existingVaultEntryModel.setPassword(updatedVaultEntryModel.getPassword());
+            existingVaultEntryModel.setNotes(updatedVaultEntryModel.getNotes());
+            existingVaultEntryModel.setUrl(updatedVaultEntryModel.getUrl());
+
 
         return vaultEntryRepo.save(existingVaultEntryModel);
     }

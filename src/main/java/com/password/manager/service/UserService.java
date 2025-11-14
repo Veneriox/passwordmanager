@@ -34,12 +34,6 @@ public class UserService {
     public UserModel createUser(UserModel user){
         user.setPassword(user.getPassword());
 
-        List<VaultModel> vaultIds = user.getVaults();
-        List<VaultModel> vaults = new ArrayList<>();
-        for(VaultModel vaultModel : vaultIds){
-            vaults.add(vaultService.getById(vaultModel.getId()));
-        }
-        user.setVaults(vaults);
         return userRepo.save(user);
     }
 
@@ -55,6 +49,13 @@ public class UserService {
         existingUser.setMail(updatedUser.getMail());
         existingUser.setPassword(updatedUser.getPassword());
         existingUser.setVaults(updatedUser.getVaults());
+
+        List<VaultModel> vaultIds = existingUser.getVaults();
+        List<VaultModel> vaults = new ArrayList<>();
+        for(VaultModel vaultModel : vaultIds){
+            vaults.add(vaultService.getById(vaultModel.getId()));
+        }
+        existingUser.setVaults(vaults);
 
         return userRepo.save(existingUser);
     }

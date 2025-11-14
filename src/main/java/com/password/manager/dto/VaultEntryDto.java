@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -23,13 +25,13 @@ public class VaultEntryDto {
 
     private String url;
 
-    public VaultEntryDto(VaultEntryModel vaultEntryModel) {
-        this.id = vaultEntryModel.getId();
-        this.title = vaultEntryModel.getTitle();
-        this.username = vaultEntryModel.getUsername();
-        this.password = vaultEntryModel.getPassword();
-        this.notes = vaultEntryModel.getNotes();
-        this.url = vaultEntryModel.getUrl();
+    public VaultEntryDto(VaultEntryModel vaultEntryModels) {
+            this.id = vaultEntryModels.getId();
+            this.title = vaultEntryModels.getTitle();
+            this.username = vaultEntryModels.getUsername();
+            this.password = vaultEntryModels.getPassword();
+            this.notes = vaultEntryModels.getNotes();
+            this.url = vaultEntryModels.getUrl();
     }
 
     public VaultEntryModel mapToEntity(){
